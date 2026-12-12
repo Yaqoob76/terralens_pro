@@ -18,6 +18,7 @@ from datetime import date, datetime, timedelta, timezone
 from urllib.request import urlopen
 
 import ee  # type: ignore[reportMissingImports]
+from google.oauth2 import service_account
 
 import config
 from cache import OUT, memo, save_png, save_output
@@ -98,14 +99,22 @@ def init_ee():
         )
     credentials_json = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS_JSON", "").strip()
     if credentials_json:
-        credentials_path = Path("/tmp/terralens-google-credentials.json")
-        credentials_path.write_text(credentials_json, encoding="utf-8")
-        os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = str(credentials_path)
+        service_account_info = json.loads(credentials_json)
+        credentials = service_account.Credentials.from_service_account_info(
+            service_account_info,
+            scopes=[
+                "https://www.googleapis.com/auth/earthengine",
+                "https://www.googleapis.com/auth/cloud-platform",
+            ],
+        )
+        ee.Initialize(credentials=credentials, project=proj)
+        return
     try:
         ee.Initialize(project=proj)
-    except Exception:
-        ee.Authenticate()
-        ee.Initialize(project=proj)
+    except Exception as exc:
+        raise RuntimeError(
+            "Earth Engine credentials are not configured for this environment"
+        ) from exc
 
 
 # ----------------------------------------------------------------------
