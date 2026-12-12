@@ -1,3 +1,13 @@
+---
+title: TerraLens Pro
+emoji: 🌍
+colorFrom: green
+colorTo: blue
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # TerraLens Pro — Earth Change Explorer (v3.2)
 
 Satellite and open-data analysis of vegetation, water, built-up land, glaciers, flood exposure, air quality, and places — featuring **user accounts & persistent workspaces**, **automated monitoring with threshold alerts**, **observation-confidence maps & 95% confidence margins**, **true custom polygon/shapefile AOI clipping**, **persistent SQLite/Redis job queues**, and **API rate/quota protection**.

@@ -11,6 +11,8 @@ Speed & accuracy design
 import hashlib
 import json
 import math
+import os
+from pathlib import Path
 import time
 from datetime import date, datetime, timedelta, timezone
 from urllib.request import urlopen
@@ -94,6 +96,11 @@ def init_ee():
             "EE_PROJECT is not configured. Copy .env.example to .env and set EE_PROJECT to your "
             "Google Cloud Earth Engine project ID."
         )
+    credentials_json = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS_JSON", "").strip()
+    if credentials_json:
+        credentials_path = Path("/tmp/terralens-google-credentials.json")
+        credentials_path.write_text(credentials_json, encoding="utf-8")
+        os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = str(credentials_path)
     try:
         ee.Initialize(project=proj)
     except Exception:
