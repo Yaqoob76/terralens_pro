@@ -21,7 +21,7 @@ import config
 
 log = config.get_logger("projects")
 
-PROJ_DIR = Path(config.BASE_DIR) / ".projects"
+PROJ_DIR = Path(os.environ.get("TERRALENS_PROJECTS_DIR", "/tmp/.projects" if os.environ.get("VERCEL") == "1" else config.BASE_DIR / ".projects"))
 PROJ_DIR.mkdir(parents=True, exist_ok=True)
 _LOCK = threading.RLock()
 

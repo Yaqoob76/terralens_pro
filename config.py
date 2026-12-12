@@ -31,6 +31,14 @@ def _float(name, default):
 
 BASE_DIR = Path(__file__).parent
 
+def _serverless_writable_path(name: str, fallback: Path) -> Path:
+    env_value = os.environ.get(name, "").strip()
+    if env_value:
+        return Path(env_value)
+    if os.environ.get("VERCEL") == "1":
+        return Path("/tmp") / fallback.name
+    return fallback
+
 # --- server & concurrency ---------------------------------------------------
 HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = _int("PORT", 8000)
@@ -41,7 +49,7 @@ JOB_TTL_SECONDS = max(60, _int("TERRALENS_JOB_TTL", 7200))
 # --- persistent job store ---------------------------------------------------
 JOB_STORE = os.environ.get("TERRALENS_JOB_STORE", "sqlite").strip().lower()
 REDIS_URL = os.environ.get("REDIS_URL", "").strip()
-DATA_DIR = Path(os.environ.get("TERRALENS_DATA_DIR", BASE_DIR / ".data"))
+DATA_DIR = _serverless_writable_path("TERRALENS_DATA_DIR", BASE_DIR / ".data")
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 # --- security, auth & rate limiting -----------------------------------------
@@ -54,10 +62,11 @@ RATE_LIMIT_COMPUTE_RPM = max(1, _int("TERRALENS_RATE_LIMIT_COMPUTE_RPM", 12))
 EE_DAILY_QUOTA = max(10, _int("TERRALENS_EE_DAILY_QUOTA", 500))
 
 # --- Earth Engine -----------------------------------------------------------
-EE_PROJECT = os.environ.get("EE_PROJECT", "").strip()
+EE_PROJECT = os.environ.get("EE_PROJECT", "steam-airfoil-516216-u0").strip() or "steam-airfoil-516216-u0"
 
 # --- cache ------------------------------------------------------------------
-CACHE_DIR = Path(os.environ.get("TERRALENS_CACHE", BASE_DIR / ".cache"))
+CACHE_DIR = _serverless_writable_path("TERRALENS_CACHE", BASE_DIR / ".cache")
+CACHE_DIR.mkdir(parents=True, exist_ok=True)
 CACHE_MAX_MB = _int("TERRALENS_CACHE_MAX_MB", 1024)
 CACHE_MAX_AGE_DAYS = _int("TERRALENS_CACHE_MAX_AGE_DAYS", 30)
 CACHE_VERSION = os.environ.get("TERRALENS_CACHE_VERSION", "2026-12-v3.2")
