@@ -1,0 +1,27 @@
+services:
+  terralens:
+    build: .
+    ports: ["8000:8000"]
+    env_file: .env
+    volumes:
+      - terralens-cache:/app/.cache
+      - terralens-data:/app/.data
+      - terralens-projects:/app/.projects
+      - ~/.config/earthengine:/root/.config/earthengine:ro   # credentials from `earthengine authenticate`
+    restart: unless-stopped
+
+  # Optional Redis backend for multi-container horizontal scaling:
+  # Run with: docker compose --profile redis up --build
+  # Set TERRALENS_JOB_STORE=redis and REDIS_URL=redis://redis:6379/0 in .env
+  redis:
+    image: redis:7-alpine
+    profiles: ["redis"]
+    volumes:
+      - terralens-redis:/data
+    restart: unless-stopped
+
+volumes:
+  terralens-cache:
+  terralens-data:
+  terralens-projects:
+  terralens-redis:

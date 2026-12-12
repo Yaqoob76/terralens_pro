@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TerraLens Pro | Earth Change Explorer</title>
+<meta name="description" content="Satellite analysis of vegetation, water, built-up land, glaciers, flood exposure, air quality and places — with user accounts, monitoring alerts, custom polygon AOIs, and observation confidence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('terralens-theme');
+      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#/">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3b6"/><stop offset="1" stop-color="#2f80ed"/></linearGradient></defs><circle cx="16" cy="16" r="14" fill="none" stroke="url(#lg)" stroke-width="2.5"/><ellipse cx="16" cy="16" rx="6" ry="14" fill="none" stroke="url(#lg)" stroke-width="1.8"/><path d="M2.5 16h27M5 9.5h22M5 22.5h22" stroke="url(#lg)" stroke-width="1.5" fill="none"/></svg>
+    <span>TerraLens Pro</span>
+  </a>
+  <nav class="links">
+    <a href="#/" data-go="tools">Tools</a>
+    <a href="#/workspace" id="nav-workspace">My Workspace <span id="nav-alert-count" class="alert-count" hidden>0</span></a>
+    <a href="#/" data-go="how">How it works</a>
+    <a href="/about" target="_blank" rel="noopener">Methodology</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+    <button class="btn ghost sm" id="btn-user" type="button">Account</button>
+    <a class="btn primary sm" href="#/" data-go="tools">Open tools</a>
+  </div>
+</header>
+
+<main>
+<!-- ===================== HOME ===================== -->
+<div id="home">
+  <section class="hero">
+    <div class="hero-in">
+      <p class="hero-kicker">Earth Observation Suite &middot; Landsat, Sentinel-2 &amp; Sentinel-5P &middot; 1984 to today</p>
+      <h1>See how our planet <span class="grad">changed</span>.</h1>
+      <p>Satellite timelapses, vegetation, water, glaciers, floods, cities and air quality for any place on Earth — with persistent workspaces, true polygon AOI clipping, automated alerts, observation-confidence maps and scientific validation.</p>
+      <div class="cta">
+        <a class="btn primary lg" href="#/" data-go="tools">Explore the tools</a>
+        <a class="btn ghost lg" href="#/workspace">Open workspace</a>
+      </div>
+      <div class="examples">
+        <span>Try an example:</span>
+        <div id="examples"></div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div><b>40+</b><span>years of imagery</span></div>
+      <div><b>6</b><span>satellites combined</span></div>
+      <div><b>Polygon</b><span>true AOI clipping</span></div>
+      <div><b>95% CI</b><span>confidence &amp; validation</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="tools">
+    <div class="sec-head"><span class="eyebrow">Tools</span><h2>Choose what you want to learn</h2>
+      <p>Every tool works for any place: type a name, click the map, draw a polygon, or upload a GeoJSON or Shapefile.</p></div>
+    <div class="tools-grid" id="toolgrid"></div>
+  </section>
+
+  <section class="section alt" id="how">
+    <div class="sec-head"><span class="eyebrow">How it works</span><h2>From a place to an answer in three steps</h2></div>
+    <div class="steps">
+      <div class="step"><i>1</i><h3>Pick or draw an area</h3><p>Search a place name, click the map, draw a custom polygon, or upload a GeoJSON / zipped shapefile. Earth Engine clips directly to your polygon.</p></div>
+      <div class="step"><i>2</i><h3>Pick two years</h3><p>The best satellite for each year is selected automatically, with clear-observation count maps and sensor-consistency checks.</p></div>
+      <div class="step"><i>3</i><h3>Validate, save, monitor</h3><p>Export PDF, CSV, GeoTIFF, or vector polygons. Save projects with notes and track threshold alerts in your workspace.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="data">
+    <div class="sec-head"><span class="eyebrow">Data and methods</span><h2>Open data, honest limits</h2></div>
+    <div class="data-grid">
+      <div class="card"><b>Imagery &amp; confidence</b><p>Landsat 4/5/7/8/9 (30 m) and Sentinel-2 (10 m) cloud-masked composites, paired with per-pixel clear-observation count maps.</p></div>
+      <div class="card"><b>Terrain and floods</b><p>SRTM elevation and MERIT Hydro height-above-river (90 m). Terrain exposure screening, not hydrodynamic flood prediction.</p></div>
+      <div class="card"><b>People and buildings</b><p>JRC Global Human Settlement Layer (100 m). Modelled estimates, not census counts.</p></div>
+      <div class="card"><b>Air quality</b><p>CAMS model AQI via Open-Meteo (from Aug 2022) and Sentinel-5P pollution maps (from 2018).</p></div>
+      <div class="card"><b>Places</b><p>OpenStreetMap contributors via Overpass. New points can reflect real growth or improved mapping coverage.</p></div>
+      <div class="card"><b>Statistical rigor</b><p>95% Wilson confidence margins on validation accuracy; unavailable references are never fabricated.</p></div>
+    </div>
+    <p class="more"><a href="/about" target="_blank" rel="noopener">Read the full methodology, datasets, limitations and references &rarr;</a></p>
+  </section>
+</div>
+
+<!-- ===================== DASHBOARD / MY WORKSPACE ===================== -->
+<div id="dashboard" hidden>
+  <section class="section dash-section">
+    <div class="dash-top">
+      <div class="sec-head" style="margin-bottom:0">
+        <span class="eyebrow">My Workspace</span>
+        <h2>Personal analysis hub</h2>
+        <p id="dash-identity-line">Signed-in workspace for saved projects, analysis history, monitoring thresholds and alerts.</p>
+      </div>
+      <div class="dash-top-actions">
+        <button class="btn ghost sm" id="btn-ws-account" type="button">Account &amp; Sign In</button>
+        <button class="btn ghost sm" id="btn-refresh-ws" type="button">Refresh</button>
+      </div>
+    </div>
+
+    <div class="usage-strip" id="dash-usage" hidden>
+      <div><span class="kl">Daily EE quota</span><b id="u-quota">0 / 500</b></div>
+      <div><span class="kl">Requests / min</span><b id="u-rpm">0 / 60</b></div>
+      <div><span class="kl">Persistent jobs</span><b id="u-jobs">0</b></div>
+      <div><span class="kl">Cache hit rate</span><b id="u-cache">0%</b></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-card full">
+        <div class="dash-h">
+          <h3>Monitoring alerts <span id="dash-alert-summary" class="muted-inline"></span></h3>
+          <button class="btn ghost sm" id="btn-mark-alerts" type="button">Mark all read</button>
+        </div>
+        <div id="dash-alerts" class="dash-list"><div class="empty-sm">No threshold alerts triggered yet.</div></div>
+      </div>
+
+      <div class="dash-card">
+        <div class="dash-h">
+          <h3>Saved projects</h3>
+        </div>
+        <div id="dash-projects" class="dash-list"><div class="empty-sm">No saved projects yet. Run an analysis and press <b>Save to workspace</b>.</div></div>
+      </div>
+
+      <div class="dash-card">
+        <div class="dash-h"><h3>Analysis history</h3></div>
+        <div id="dash-history" class="dash-list"><div class="empty-sm">History will appear after you run tools.</div></div>
+      </div>
+
+      <div class="dash-card full">
+        <div class="dash-h">
+          <h3>Monitoring watchlist</h3>
+          <button class="btn primary sm" id="btn-add-watch-here" type="button">Add watched location</button>
+        </div>
+        <p class="help" style="margin-bottom:12px">Watch AOIs with custom alert thresholds (vegetation loss %, water change %, glacier loss %, or US AQI). Running <b>Check now</b> executes Change Detection and automatically evaluates your rules.</p>
+        <div id="dash-watch" class="dash-list"><div class="empty-sm">No watched locations yet.</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== ANALYSIS WORKSPACE ===================== -->
+<div id="workspace" hidden>
+  <div class="ws">
+    <aside class="panel" id="panel"></aside>
+    <section class="stage">
+      <div class="stage-head">
+        <div><a class="back" href="#/">&larr; All tools</a><h2 id="ws-title"></h2><p id="ws-sub"></p></div>
+        <div class="stage-actions">
+          <button class="btn ghost sm" id="btn-save-ws" hidden title="Save this analysis to My Workspace">Save to workspace</button>
+          <button class="btn ghost sm" id="btn-watch" hidden title="Add this location to monitoring">Watch location</button>
+          <div class="exp" id="exp" hidden>
+            <button class="btn primary sm" id="btn-export" aria-haspopup="true" aria-expanded="false">Export results</button>
+            <div class="exp-menu" id="exp-menu" hidden></div>
+          </div>
+          <button class="btn ghost sm" id="btn-print" hidden>Print page</button>
+        </div>
+      </div>
+      <div class="mapcard">
+        <div class="mapwrap">
+          <div id="map"></div>
+          <div class="maptools">
+            <span class="pickhint" id="pickhint">Click map &middot; Draw area &middot; Upload GeoJSON</span>
+            <div class="map-btns">
+              <button type="button" class="btn ghost sm" id="btn-draw" title="Draw a custom study polygon">Draw AOI</button>
+              <button type="button" class="btn ghost sm" id="btn-upload-aoi" title="Upload GeoJSON or zipped shapefile">Upload AOI</button>
+              <button type="button" class="btn ghost sm danger" id="btn-clear-aoi" hidden title="Revert to circular radius AOI">Clear polygon</button>
+              <input type="file" id="aoi-file" accept=".geojson,.json,.zip,.shp" hidden>
+            </div>
+          </div>
+        </div>
+        <div class="aoi-bar" id="aoi-info" hidden></div>
+        <div class="mapfoot">
+          <span>Dashed rectangle = radius study area. Drawn polygons and uploaded GeoJSON/shapefiles clip Earth Engine calculations directly.</span>
+          <button class="btn ghost sm" id="btn-collapse">Hide map</button>
+        </div>
+      </div>
+      <div id="results"></div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="foot">
+  <div><b>TerraLens Pro</b> &middot; Earth Change Explorer v3.2 &middot; <a href="/about" target="_blank" rel="noopener">About and methodology</a> &middot; <a href="#/workspace">My Workspace</a></div>
+  <div>Data: Landsat (USGS/NASA), Copernicus Sentinel-2 and Sentinel-5P, SRTM, MERIT Hydro, JRC GHSL, CAMS via Open-Meteo, &copy; OpenStreetMap contributors.</div>
+</footer>
+
+<!-- Account / Workspace Auth Modal -->
+<div class="modal" id="user-modal" hidden>
+  <div class="modal-box" style="max-width:440px">
+    <div class="modal-h"><b>Workspace account</b><button class="btn ghost sm" id="user-modal-close" type="button">Close</button></div>
+    <div class="auth-body">
+      <div class="seg sm" id="auth-tabs" style="margin-bottom:14px">
+        <button type="button" class="on" data-auth-tab="login">Sign in</button>
+        <button type="button" data-auth-tab="register">Register</button>
+        <button type="button" data-auth-tab="demo">Demo workspace</button>
+      </div>
+
+      <div id="auth-current" class="auth-status-box" hidden>
+        <div>Signed in as <b id="auth-current-name"></b></div>
+        <button class="btn ghost sm" id="btn-logout" type="button">Sign out</button>
+      </div>
+
+      <form id="form-login">
+        <label class="f" for="login-user">Username</label>
+        <input type="text" id="login-user" autocomplete="username" required minlength="3" maxlength="40" placeholder="researcher_01">
+        <label class="f" for="login-pass">Password</label>
+        <input type="password" id="login-pass" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
+        <p class="auth-err" id="auth-err" hidden></p>
+        <button class="btn primary" type="submit" style="width:100%;margin-top:14px">Sign in</button>
+      </form>
+
+      <form id="form-register" hidden>
+        <label class="f" for="reg-user">Username</label>
+        <input type="text" id="reg-user" autocomplete="username" required minlength="3" maxlength="40" placeholder="letters, digits, _ -">
+        <label class="f" for="reg-display">Display name</label>
+        <input type="text" id="reg-display" maxlength="60" placeholder="Dr. Sara Khan">
+        <label class="f" for="reg-email">Email (optional)</label>
+        <input type="email" id="reg-email" maxlength="120" placeholder="name@institute.org">
+        <label class="f" for="reg-pass">Password</label>
+        <input type="password" id="reg-pass" autocomplete="new-password" required minlength="8" placeholder="Minimum 8 characters">
+        <p class="auth-err" id="reg-err" hidden></p>
+        <button class="btn primary" type="submit" style="width:100%;margin-top:14px">Create account</button>
+      </form>
+
+      <div id="form-demo" hidden>
+        <p class="help" style="margin-bottom:10px">Exhibition demo mode stores local workspace files under a team name without a password (disabled when <code>TERRALENS_AUTH_MODE=required</code>).</p>
+        <label class="f" for="user-name">Demo workspace name</label>
+        <input type="text" id="user-name" placeholder="e.g. demo" maxlength="40" style="width:100%;margin-bottom:12px">
+        <button class="btn primary" id="user-save" type="button" style="width:100%">Switch local workspace</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Project Save Modal -->
+<div class="modal" id="save-modal" hidden>
+  <div class="modal-box" style="max-width:440px">
+    <div class="modal-h"><b>Save analysis to workspace</b><button class="btn ghost sm" id="save-modal-close" type="button">Close</button></div>
+    <form id="form-save-project" class="auth-body">
+      <label class="f" for="proj-title-in">Project title</label>
+      <input type="text" id="proj-title-in" required maxlength="100">
+      <label class="f" for="proj-notes-in">Field notes &amp; observations</label>
+      <textarea id="proj-notes-in" rows="3" maxlength="1000" placeholder="Add context, caveats, or verification notes..."></textarea>
+      <button class="btn primary" type="submit" style="width:100%;margin-top:14px">Save project</button>
+    </form>
+  </div>
+</div>
+
+<!-- Watchlist Threshold Modal -->
+<div class="modal" id="watch-modal" hidden>
+  <div class="modal-box" style="max-width:440px">
+    <div class="modal-h"><b>Configure location monitoring</b><button class="btn ghost sm" id="watch-modal-close" type="button">Close</button></div>
+    <form id="form-watch" class="auth-body">
+      <label class="f" for="watch-name-in">Location name</label>
+      <input type="text" id="watch-name-in" required maxlength="80">
+      <div class="row2">
+        <div><label class="f" for="watch-cadence">Cadence</label>
+          <select id="watch-cadence"><option value="daily">Daily</option><option value="weekly" selected>Weekly</option><option value="manual">Manual only</option></select>
+        </div>
+        <div><label class="f" for="watch-ndvi-lim">Max NDVI drop (%)</label>
+          <input type="number" id="watch-ndvi-lim" min="1" max="100" step="1" value="10">
+        </div>
+      </div>
+      <div class="row2">
+        <div><label class="f" for="watch-water-lim">Water change (+/- %)</label>
+          <input type="number" id="watch-water-lim" min="1" max="200" step="1" value="15">
+        </div>
+        <div><label class="f" for="watch-aqi-lim">US AQI alert (&ge;)</label>
+          <input type="number" id="watch-aqi-lim" min="25" max="500" step="5" value="150">
+        </div>
+      </div>
+      <button class="btn primary" type="submit" style="width:100%;margin-top:14px">Save watch rule</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-h"><b id="modal-title"></b><button class="btn ghost sm" id="modal-close" type="button">Close</button></div>
+    <div id="modal-map"></div>
+    <div class="mp-leg" id="modal-leg"></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/shpjs@3.6.3/dist/shp.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/assets/js/app.js"></script>
+</body>
+</html>

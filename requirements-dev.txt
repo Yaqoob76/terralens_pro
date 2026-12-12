@@ -1,0 +1,3 @@
+-r requirements.txt
+pytest>=8.0
+redis>=5.0

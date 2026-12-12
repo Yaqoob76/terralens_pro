@@ -1,0 +1,14 @@
+# Works on Python 3.10 - 3.13 (3.12 recommended).
+flask>=3.0
+werkzeug>=3.0
+numpy>=1.26
+pillow>=10.0
+imageio>=2.34
+imageio-ffmpeg>=0.5
+reportlab>=4.0
+matplotlib>=3.8
+python-dotenv>=1.0
+earthengine-api>=1.0
+# Optional Redis job store for distributed multi-worker scaling:
+# redis>=5.0
+# For production on Linux / Docker: pip install gunicorn
