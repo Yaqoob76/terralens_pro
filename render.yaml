@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: terralens-pro
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: TERRALENS_WORKERS
+        value: 2
+      - key: TERRALENS_JOB_STORE
+        value: sqlite
+      - key: TERRALENS_DATA_DIR
+        value: /app/.data
+      - key: TERRALENS_AUTH_MODE
+        value: accounts
+      - key: TERRALENS_SECRET_KEY
+        generateValue: true
+      - key: EE_PROJECT
+        sync: false
+      - key: TERRALENS_CONTACT
+        sync: false
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        sync: false
+    disk:
+      name: terralens-data
+      mountPath: /app/.data
+      sizeGB: 10
