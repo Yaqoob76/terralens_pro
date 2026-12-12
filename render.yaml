@@ -3,7 +3,7 @@ services:
     name: terralens-pro
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
     healthCheckPath: /api/health
     envVars:
       - key: HOST
@@ -24,7 +24,3 @@ services:
         sync: false
       - key: GOOGLE_APPLICATION_CREDENTIALS
         sync: false
-    disk:
-      name: terralens-data
-      mountPath: /app/.data
-      sizeGB: 10
